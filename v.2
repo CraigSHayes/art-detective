@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Art Vibe Detective — Glacial Edition</title>
+  <style>
+    /* ==========================================================================
+       MELTING ICE DESIGN TOKENS & ARCTIC GALLERY PALETTE
+       ========================================================================== */
+    :root {
+      --bg-glacial: #E4F2F8;
+      --bg-gradient: linear-gradient(180deg, #D4ECF7 0%, #EAF6FB 45%, #F4FAFD 100%);
+      --ice-surface: rgba(255, 255, 255, 0.88);
+      --ice-solid: #FFFFFF;
+      --ink-primary: #102A3A;
+      --ink-muted: #4A6B7C;
+      --accent-glacier: #0284C7;
+      --accent-glacier-dark: #0369A1;
+      --accent-fjord: #0F4C6C;
+      --accent-frost: #38BDF8;
+      --accent-aurora: #0D9488;
+      --accent-aurora-light: #E0F7F4;
+      --wrong-soft: #FFF1F0;
+      --border-ice: #BBE1F2;
+      --shadow-ice: 0 10px 26px rgba(15, 76, 108, 0.11);
+      --radius-lg: 22px;
+      --radius-md: 14px;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      width: 100%;
+      min-height: 100%;
+      background: var(--bg-glacial);
+      background-image: var(--bg-gradient);
+      color: var(--ink-primary);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      line-height: 1.4;
+      overflow-x: hidden;
+    }
+
+    body {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 14px 12px 32px;
+    }
+
+    /* Ambient floating ice crystals in background */
+    .ambient-ice {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      overflow: hidden;
+    }
+
+    .ice-shard {
+      position: absolute;
+      background: linear-gradient(135deg, rgba(255,255,255,0.75), rgba(186,230,253,0.25));
+      border: 1px solid rgba(255, 255, 255, 0.8);
+      border-radius: 6px;
+      transform: rotate(22deg);
+    }
+
+    .app-shell {
+      width: 100%;
+      max-width: 520px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      position: relative;
+      z-index: 1;
+    }
+
+    /* ==========================================================================
+       MELTING ICICLES & DRIP ANIMATIONS
+       ========================================================================== */
+    .icicle-rim {
+      position: relative;
+      overflow: visible;
+    }
+
+    .icicles-svg {
+      position: absolute;
+      top: calc(100% - 2px);
+      left: 14px;
+      right: 14px;
+      width: calc(100% - 28px);
+      height: 22px;
+      pointer-events: none;
+      z-index: 3;
+    }
+
+    .water-drop {
+      animation: dripFall 2.8s infinite ease-in;
+      transform-origin: center;
+    }
+
+    .water-drop.delay-1 {
+      animation-delay: 1.1s;
+    }
+
+    .water-drop.delay-2 {
+      animation-delay: 2.0s;
+    }
+
+    @keyframes dripFall {
+      0% {
+        opacity: 0;
+        transform: translateY(0) scale(0.6);
+      }
+      25% {
+        opacity: 0.95;
+        transform: translateY(2px) scale(1);
+      }
+      85% {
+        opacity: 0.85;
+        transform: translateY(18px) scale(0.95);
+      }
+      100% {
+        opacity: 0;
+        transform: translateY(24px) scale(0.4);
+      }
+    }
+
+    /* ==========================================================================
+       SCREEN CONTAINERS
+       ========================================================================== */
+    .screen {
+      display: none;
+      flex-direction: column;
+      gap: 14px;
+      width: 100%;
+      animation: thawFadeIn 0.35s ease-out;
+    }
+
+    .screen.active {
+      display: flex;
+    }
+
+    @keyframes thawFadeIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ==========================================================================
+       FROSTED ICE CARDS & SHARED BUTTONS
+       ========================================================================== */
+    .card {
+      background: var(--ice-surface);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border: 2px solid var(--border-ice);
+      border-radius: var(--radius-lg);
+      padding: 18px;
+      box-shadow: var(--shadow-ice), inset 0 1px 0 rgba(255, 255, 255, 0.95);
+    }
+
+    .btn {
+      min-height: 52px;
+      padding: 12px 20px;
+      border-radius: var(--radius-md);
+      border: none;
+      font-size: 1.05rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: transform 0.12s ease, background-color 0.15s ease, box-shadow 0.15s ease;
+      touch-action: manipulation;
+      user-select: none;
+    }
+
+    .btn:active {
+      transform: scale(0.97);
+    }
+
+    .btn-primary {
+      background: linear-gradient(180deg, #0EA5E9 0%, var(--accent-glacier) 100%);
+      color: #FFFFFF;
+      box-shadow: 0 4px 0 var(--accent-glacier-dark), 0 8px 18px rgba(2, 132, 199, 0.25);
+      width: 100%;
+      font-size: 1.15rem;
+    }
+
+    .btn-primary:hover {
+      background: linear-gradient(180deg, #38BDF8 0%, #0284C7 100%);
+    }
+
+    .btn-secondary {
+      background: var(--accent-fjord);
+      color: #FFFFFF;
+      box-shadow: 0 4px 0 #082F44;
+      width: 100%;
+    }
+
+    /* ==========================================================================
+       START SCREEN
+       ========================================================================== */
+    .start-hero {
+      text-align: center;
+      padding: 26px 18px 28px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .badge-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: #E0F2FE;
+      color: #0369A1;
+      border: 1.5px solid #BAE6FD;
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+
+    h1 {
+      font-size: 1.9rem;
+      font-weight: 800;
+      color: var(--accent-fjord);
+      letter-spacing: -0.02em;
+      line-height: 1.15;
+    }
+
+    .rule-sentence {
+      font-size: 1.03rem;
+      color: var(--ink-muted);
+      max-width: 38ch;
+    }
+
+    .solo-stats-preview {
+      width: 100%;
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin-top: 2px;
+    }
+
+    .stat-tile {
+      background: rgba(240, 249, 255, 0.9);
+      border: 1.5px solid var(--border-ice);
+      border-radius: var(--radius-md);
+      padding: 10px;
+      text-align: center;
+    }
+
+    .stat-tile-label {
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--ink-muted);
+      display: block;
+    }
+
+    .stat-tile-val {
+      font-size: 1.2rem;
+      font-weight: 800;
+      color: var(--accent-glacier-dark);
+    }
+
+    /* ==========================================================================
+       SOLO HUD & MELTING THAW BAR
+       ========================================================================== */
+    .hud-header {
+      background: var(--ice-surface);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border: 2px solid var(--border-ice);
+      border-radius: var(--radius-lg);
+      padding: 12px 14px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      box-shadow: var(--shadow-ice);
+    }
+
+    .hud-top-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .round-pill {
+      font-size: 0.86rem;
+      font-weight: 700;
+      color: var(--ink-muted);
+      background: #F0F9FF;
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border-ice);
+    }
+
+    .hud-metrics {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .score-pill {
+      font-size: 0.9rem;
+      font-weight: 800;
+      color: #FFFFFF;
+      background: var(--accent-glacier);
+      padding: 6px 14px;
+      border-radius: 999px;
+    }
+
+    .streak-pill {
+      font-size: 0.85rem;
+      font-weight: 800;
+      color: var(--accent-fjord);
+      background: #E0F2FE;
+      border: 1.5px solid #BAE6FD;
+      padding: 5px 11px;
+      border-radius: 999px;
+    }
+
+    /* Melting Ice Progress Bar */
+    .thaw-track {
+      width: 100%;
+      height: 10px;
+      background: #D8EEF8;
+      border-radius: 999px;
+      overflow: hidden;
+      border: 1px solid #BAE6FD;
+      position: relative;
+    }
+
+    .thaw-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #38BDF8 0%, #0284C7 60%, #0D948
